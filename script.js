@@ -1,0 +1,370 @@
+'use strict';
+/* ==========================================================
+   PHẦN BẠN CHỈNH SỬA — thêm link tài liệu, video, ảnh tại đây
+   ========================================================== */
+
+// Mục 1: dán link (Google Drive…) hoặc đường dẫn file (assets/files/de-cuong.pdf) vào "link"
+const TAI_LIEU = {
+  van: [
+    { ten: 'Đề cương ôn tập Ngữ văn', mo_ta: 'Kiến thức trọng tâm, dạng đề đọc hiểu và cách làm bài viết.', link: '' },
+    { ten: 'Chuyên đề văn học', mo_ta: 'Tìm hiểu tác giả, tác phẩm và vẻ đẹp của ngôn từ.', link: '' },
+    { ten: 'Kỹ năng viết và cảm thụ', mo_ta: 'Gợi ý lập dàn ý, chọn dẫn chứng và diễn đạt cảm xúc.', link: '' },
+  ],
+  gdktpl: [
+    { ten: 'Đề cương ôn tập GDKT&PL', mo_ta: 'Hệ thống khái niệm, câu hỏi trắc nghiệm và tình huống.', link: '' },
+    { ten: 'Chuyên đề pháp luật học đường', mo_ta: 'An toàn giao thông, an ninh mạng, phòng chống bạo lực học đường.', link: '' },
+    { ten: 'Kiến thức kinh tế cơ bản', mo_ta: 'Cung cầu, thị trường, ngân sách và lập kế hoạch tài chính cá nhân.', link: '' },
+  ],
+};
+
+// Mục 4: dán link YouTube, Google Drive hoặc đường dẫn .mp4 vào "link"
+const VIDEO = [
+  { ten: 'Video giới thiệu câu lạc bộ', link: '' },
+  { ten: 'Ngâm thơ và đọc diễn cảm', link: '' },
+  { ten: 'Tiểu phẩm pháp luật', link: '' },
+];
+
+// Mục 5: chép ảnh vào assets/images/ với tên hoat-dong-02.jpg … là tự hiện
+const HOAT_DONG = [
+  'Thành viên CLB bên bảng tin “CLB Tôi Yêu Văn Học”',
+  'Ảnh hoạt động 2', 'Ảnh hoạt động 3', 'Ảnh hoạt động 4', 'Ảnh hoạt động 5',
+];
+
+// Mục 2: [tên file, chú thích]. Ảnh đầu tiên trong danh sách được hiển thị lớn nhất.
+const BANG_TIN = [
+  ['bang-tin-02', 'Bảng tin chủ đề “Bài ca không quên”'],
+  ['bang-tin-03', 'Góc đọc và suy ngẫm, góc thơ, góc giao lưu'],
+  ['bang-tin-04', 'Kỷ niệm 50 năm Giải phóng miền Nam'],
+  ['bang-tin-05', 'Chủ đề 30/4 Giải phóng miền Nam'],
+  ['bang-tin-06', 'Tôn vinh tác giả, tác phẩm và vẻ đẹp văn chương'],
+  ['bang-tin-01', 'Mã QR kết nối câu lạc bộ'],
+];
+
+// Mục 3: [tên bài, tác giả, lớp, chủ đề, số trang]. Số ảnh sang-tac-01… đánh theo đúng thứ tự này.
+// Chủ đề được xếp theo tên bài, bạn có thể đổi cho đúng nội dung.
+const LINH = 'Người lính & Tổ quốc', THAY = 'Thầy cô & mái trường', THU = 'Mùa thu & thanh xuân', ME = 'Mẹ & gia đình';
+const SANG_TAC = [
+  ['Màu xanh chiến sĩ', 'Phạm Ngọc Minh Khuê', '12A1', LINH],
+  ['Tiếp bước cha anh', 'Phạm Trần Phương Uyên', '10A1', LINH],
+  ['Thiên anh hùng ca', 'Nguyễn Quang Minh', '12A2', LINH],
+  ['Xin hát mãi về anh', 'Đinh Thị Bích Hà', '11A10', LINH],
+  ['Khúc quân hành trong tim', 'Bùi Gia Huy', '11A1', LINH],
+  ['Vang mãi khúc quân hành', 'Nhã Phương', '11A1', LINH],
+  ['Ươm mùa hoa nắng', 'Thùy Linh', '12A1', THAY],
+  ['Người dệt ước mơ', 'Như Nhã', '11A2', THAY],
+  ['Người ươm nắng', 'Bùi Phạm Duy Khang', '12A9', THAY, 3],
+  ['Mùa gieo hạt', 'Nguyễn Bảo Thi', '12A9', THAY, 2],
+  ['Người gieo hạt mầm', 'Nguyễn Quang Minh', '12A2', THAY],
+  ['Nắng trong trang', 'Phan Lê Yến Nhi', '12A2', THAY],
+  ['Hoa nắng sân trường', 'Phạm Đình Đình', '12A1', THAY],
+  ['Gửi những nhành hoa tháng Mười', 'Nguyễn Ngọc Quỳnh Anh', '11A2', ME],
+  ['Sắc thu áo trắng', 'Bùi Gia Huy', '11A1', THU],
+  ['Tản văn mùa thu & thanh xuân', 'Kim Loan', '11A10', THU],
+  ['Mùa thu những điều chưa kịp nói', '', '', THU],
+  ['Bóng mẹ', 'Phạm Trần Phương Uyên', '10A1', ME],
+  ['Lòng mẹ', 'Nguyễn Quang Minh', '12A2', ME],
+  ['Tà áo trắng tháng 10', 'Nguyễn Lưu Bảo Hân', '11A8', THU],
+  ['Chút tình thu gửi mẹ, gửi bà', 'Đặng Thị Kim Phượng', '11A6', ME],
+  ['Vệt nắng của cô', 'Đinh Nữ Thùy Linh', '12A1', THAY],
+];
+
+/* ==========================================================
+   PHẦN XỬ LÝ — không cần sửa
+   ========================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const el = (tag, props = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in node && k !== 'list' ? (node[k] = v) : node.setAttribute(k, v);
+  node.append(...kids.filter(Boolean));
+  return node;
+};
+const pad = n => String(n).padStart(2, '0');
+const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const icon = d => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
+const EXT = ['jpg', 'png', 'jpeg', 'webp', 'JPG', 'PNG'];
+const TONES = ['#e8ebff', '#ffeaea', '#fff3cf', '#e2f5ee', '#f3e8ff', '#e2f1ff'];
+
+/** Thử lần lượt các đuôi ảnh; trả về đường dẫn đầu tiên tải được, hoặc null. */
+const found = {};
+function findImage(name) {
+  return found[name] ||= new Promise(done => {
+    const tryAt = i => {
+      if (i >= EXT.length) return done(null);
+      const src = `assets/images/${name}.${EXT[i]}`, img = new Image();
+      img.onload = () => done(src);
+      img.onerror = () => tryAt(i + 1);
+      img.src = src;
+    };
+    tryAt(0);
+  });
+}
+
+/** Khung ảnh: hiện bìa chữ trước, có file ảnh thì thay bằng ảnh thật. */
+function frame(item, tone = 0) {
+  const box = el('span', { className: 'frame' },
+    el('span', { className: 'cover' },
+      el('span', {}, el('b', { textContent: item.title }), el('i', { textContent: item.sub })),
+      el('code', { textContent: `Chờ ảnh: ${item.file}.jpg` })));
+  box.style.setProperty('--tone', TONES[tone % TONES.length]);
+  findImage(item.file).then(src => {
+    if (!src) return;
+    const img = el('img', { alt: `${item.title} – ${item.sub}`, loading: 'lazy', decoding: 'async' });
+    img.onload = () => box.classList.add('loaded');
+    img.src = src;
+    box.replaceChildren(img);
+  });
+  return box;
+}
+
+/* ---------- Chuẩn bị dữ liệu ---------- */
+let pageNo = 0;
+const works = SANG_TAC.map(([title, author, cls, topic, count = 1], i) => {
+  const sub = author ? `${author} (${cls})` : 'Chưa ghi tên tác giả';
+  const pages = Array.from({ length: count }, (_, p) => {
+    const file = `sang-tac-${pad(++pageNo)}`;
+    return { id: file, file, title, sub: count > 1 ? `${sub}, trang ${p + 1}/${count}` : sub };
+  });
+  return { title, author, cls, topic, sub, pages, tone: i, key: fold(`${title} ${author} ${cls}`) };
+});
+const boards = BANG_TIN.map(([file, title]) => ({ id: file, file, title, sub: 'Bảng tin CLB' }));
+
+/* ---------- Trang đầu ---------- */
+$('#statWorks').textContent = works.length;
+$('#statPages').textContent = pageNo;
+$('#statAuthors').textContent = new Set(works.map(w => w.author).filter(Boolean)).size;
+[0, 17, 8].forEach(i => {
+  const w = works[i];
+  $('#heroStack').append(el('button', { type: 'button', className: 'pin', 'aria-label': `Xem ${w.title}`, onclick: () => openBox(w.pages, 0) }, frame(w.pages[0], w.tone)));
+});
+
+/* ---------- Mục 1: tài liệu ---------- */
+const panel = $('#docPanel'), tabs = $$('[role="tab"]');
+function showSubject(tab) {
+  tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
+  panel.dataset.subject = tab.dataset.subject;
+  panel.setAttribute('aria-labelledby', tab.id);
+  panel.replaceChildren(...TAI_LIEU[tab.dataset.subject].map(d => {
+    const action = d.link
+      ? el('a', { className: 'btn primary', href: d.link, target: '_blank', rel: 'noopener', textContent: 'Mở tài liệu' })
+      : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
+    return el('article', { className: 'doc' },
+      el('span', { className: 'badge' }, icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7')),
+      el('h3', { textContent: d.ten }), el('p', { textContent: d.mo_ta }), action);
+  }));
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => showSubject(tab);
+  tab.onkeydown = e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const next = tabs[(i + 1) % tabs.length];
+    next.focus(); showSubject(next);
+  };
+});
+showSubject(tabs[0]);
+
+/* ---------- Mục 2: bảng tin ---------- */
+boards.forEach((b, i) => $('#boards').append(el('figure', {},
+  el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${b.title}`, onclick: () => openBox(boards, i) },
+    frame(b, i), el('span', { className: 'cap', textContent: b.title })))));
+
+/* ---------- Mục 3: sáng tác + bộ lọc ---------- */
+const state = { q: '', topic: '', author: '' };
+let visible = works;
+const cards = works.map(w => {
+  const open = () => { const list = visible.flatMap(v => v.pages); openBox(list, list.indexOf(w.pages[0])); };
+  return el('article', { className: 'work' },
+    el('button', { type: 'button', className: 'pin', 'aria-label': `Đọc ${w.title}, ${w.sub}`, onclick: open },
+      frame(w.pages[0], w.tone),
+      w.pages.length > 1 && el('span', { className: 'pages', textContent: `${w.pages.length} trang` })),
+    el('h3', { textContent: w.title }), el('p', { textContent: w.sub }));
+});
+$('#works').append(...cards);
+
+const topics = [...new Set(works.map(w => w.topic))];
+['', ...topics].forEach(t => {
+  const n = t ? works.filter(w => w.topic === t).length : works.length;
+  $('#chips').append(el('button', { type: 'button', 'aria-pressed': String(!t), 'data-topic': t, onclick: () => { state.topic = t; applyFilter(); } },
+    t || 'Tất cả', el('span', { textContent: n })));
+});
+const authors = [...new Set(works.map(w => w.author).filter(Boolean))]
+  .sort((a, b) => a.split(' ').at(-1).localeCompare(b.split(' ').at(-1), 'vi'));
+$('#author').append(el('option', { value: '', textContent: 'Tất cả tác giả' }), ...authors.map(a => el('option', { value: a, textContent: a })));
+
+function applyFilter() {
+  const q = fold(state.q.trim());
+  visible = [];
+  works.forEach((w, i) => {
+    const ok = (!q || w.key.includes(q)) && (!state.topic || w.topic === state.topic) && (!state.author || w.author === state.author);
+    cards[i].hidden = !ok;
+    if (ok) visible.push(w);
+  });
+  $$('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.topic === state.topic));
+  $('#result').textContent = visible.length ? `Đang hiển thị ${visible.length} trong ${works.length} tác phẩm` : '';
+  $('#empty').hidden = visible.length > 0;
+}
+$('#q').oninput = e => { state.q = e.target.value; applyFilter(); };
+$('#author').onchange = e => { state.author = e.target.value; applyFilter(); };
+$('#reset').onclick = () => { Object.assign(state, { q: '', topic: '', author: '' }); $('#q').value = $('#author').value = ''; applyFilter(); $('#q').focus(); };
+applyFilter();
+
+/* ---------- Mục 4: video ---------- */
+function embed(link) {
+  const yt = link.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);
+  if (yt) return { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0` };
+  const drive = link.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  if (drive) return { type: 'iframe', src: `https://drive.google.com/file/d/${drive[1]}/preview` };
+  return { type: 'video', src: link };
+}
+VIDEO.forEach(v => {
+  const screen = el('div', { className: 'screen' });
+  const play = el('button', { type: 'button', className: 'play', 'aria-label': v.link ? `Phát ${v.ten}` : `${v.ten}: chưa gắn link`, disabled: !v.link });
+  play.append(icon('M7 4l13 8-13 8z'));
+  play.onclick = () => {
+    const m = embed(v.link);
+    // YouTube không cho nhúng khi mở file trực tiếp (file://), nên mở tab mới.
+    if (m.type === 'iframe' && location.protocol === 'file:') return window.open(v.link, '_blank', 'noopener');
+    screen.replaceChildren(m.type === 'iframe'
+      ? el('iframe', { src: m.src, title: v.ten, allow: 'autoplay; encrypted-media; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin' })
+      : el('video', { src: m.src, controls: true, autoplay: true, playsInline: true }));
+  };
+  screen.append(play);
+  $('#videos').append(el('article', { className: 'video' }, screen,
+    el('h3', { textContent: v.ten }), el('p', { textContent: v.link ? 'Bấm nút để xem.' : 'Video đang được cập nhật.' })));
+});
+
+/* ---------- Mục 5: ảnh hoạt động ---------- */
+HOAT_DONG.forEach((title, i) => {
+  const item = { id: `hoat-dong-${pad(i + 1)}`, file: `hoat-dong-${pad(i + 1)}`, title, sub: 'Hoạt động CLB' };
+  const fig = el('figure', {}, el('div', { className: 'slot' },
+    icon('M3 7h4l2-3h6l2 3h4v13H3zM12 10v6M9 13h6'), el('span', { textContent: title }), el('code', { textContent: `${item.file}.jpg` })));
+  $('#photos').append(fig);
+  findImage(item.file).then(src => {
+    if (!src) return;
+    fig.replaceChildren(el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${title}`, onclick: () => openBox([item], 0) },
+      frame(item, i), el('span', { className: 'cap', textContent: title })));
+  });
+});
+
+/* ---------- Xem ảnh toàn màn hình ---------- */
+const box = $('#lightbox'), stage = $('#lbStage');
+let list = [], at = 0, media, scale = 1, x = 0, y = 0;
+
+function paint() {
+  const limitX = stage.clientWidth * (scale - 1) / 2, limitY = stage.clientHeight * (scale - 1) / 2;
+  x = Math.max(-limitX, Math.min(limitX, x));
+  y = Math.max(-limitY, Math.min(limitY, y));
+  media.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  stage.classList.toggle('zoomed', scale > 1);
+  $('#lbZoom').textContent = `${Math.round(scale * 100)}%`;
+}
+/** Phóng to quanh điểm (cx, cy) tính từ tâm khung. */
+function zoom(next, cx = 0, cy = 0) {
+  next = Math.max(1, Math.min(5, next));
+  x = cx - (cx - x) * next / scale;
+  y = cy - (cy - y) * next / scale;
+  scale = next;
+  paint();
+}
+function show(i) {
+  at = (i + list.length) % list.length;
+  const item = list[at];
+  scale = 1; x = y = 0;
+  media = el('div', { className: 'lb-media' }, frame(item, at));
+  findImage(item.file).then(src => src && media.replaceChildren(el('img', { src, alt: `${item.title} – ${item.sub}` })));
+  stage.replaceChildren(media);
+  $('#lbTitle').textContent = item.title;
+  $('#lbSub').textContent = item.sub;
+  $('#lbCount').textContent = `${at + 1} / ${list.length}`;
+  $$('.lb-nav', box).forEach(b => b.hidden = list.length < 2);
+  paint();
+  history.replaceState(null, '', `#anh=${item.id}`);
+  [at + 1, at - 1].forEach(n => list[(n + list.length) % list.length] && findImage(list[(n + list.length) % list.length].file));
+}
+function openBox(items, i) {
+  list = items;
+  if (!box.open) { box.showModal(); document.body.classList.add('locked'); }
+  show(i);
+}
+box.addEventListener('close', () => { document.body.classList.remove('locked'); history.replaceState(null, '', location.pathname + location.search); });
+
+let toastTimer;
+function toast(text) {
+  $('#lbToast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#lbToast').textContent = '', 2200);
+}
+const actions = {
+  in: () => zoom(scale * 1.4), out: () => zoom(scale / 1.4),
+  prev: () => show(at - 1), next: () => show(at + 1),
+  close: () => box.close(),
+  share: () => navigator.clipboard?.writeText(location.href).then(() => toast('Đã sao chép liên kết'), () => toast('Không sao chép được')) ?? toast('Trình duyệt không hỗ trợ sao chép'),
+};
+box.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) actions[b.dataset.act](); });
+box.addEventListener('keydown', e => {
+  const act = { ArrowLeft: 'prev', ArrowRight: 'next', '+': 'in', '=': 'in', '-': 'out' }[e.key];
+  if (act) { e.preventDefault(); actions[act](); }
+});
+
+const fromCenter = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+stage.addEventListener('wheel', e => { e.preventDefault(); zoom(scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15), ...fromCenter(e)); }, { passive: false });
+stage.addEventListener('dblclick', e => scale > 1 ? zoom(1) : zoom(2.5, ...fromCenter(e)));
+
+// Kéo, vuốt chuyển trang và chụm hai ngón để phóng to
+const fingers = new Map();
+let start = null, pinch = 0;
+stage.addEventListener('pointerdown', e => {
+  stage.setPointerCapture(e.pointerId);
+  fingers.set(e.pointerId, e);
+  start = fingers.size === 1 ? { x: e.clientX, y: e.clientY } : null;
+  pinch = 0;
+});
+stage.addEventListener('pointermove', e => {
+  const prev = fingers.get(e.pointerId);
+  if (!prev) return;
+  fingers.set(e.pointerId, e);
+  if (fingers.size === 2) {
+    const [a, b] = [...fingers.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    if (pinch) zoom(scale * d / pinch, ...fromCenter({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }));
+    pinch = d;
+  } else if (scale > 1) {
+    x += e.clientX - prev.clientX; y += e.clientY - prev.clientY; paint();
+  }
+});
+const release = e => {
+  if (start && scale === 1 && e.type === 'pointerup' && list.length > 1) {
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - start.y)) show(at + (dx < 0 ? 1 : -1));
+  }
+  fingers.delete(e.pointerId); start = null; pinch = 0;
+};
+stage.addEventListener('pointerup', release);
+stage.addEventListener('pointercancel', release);
+
+// Liên kết dạng index.html#anh=sang-tac-05 mở thẳng bài đó
+const linked = location.hash.match(/^#anh=(.+)$/)?.[1];
+if (linked) for (const group of [works.flatMap(w => w.pages), boards]) {
+  const i = group.findIndex(p => p.id === linked);
+  if (i >= 0) { openBox(group, i); break; }
+}
+
+/* ---------- Giao diện sáng/tối, điều hướng, cuộn ---------- */
+$('#themeBtn').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('clb-theme', t); } catch { /* trình duyệt chặn lưu */ }
+};
+const links = $$('.nav a'), sections = links.map(a => $(a.hash));
+function onScroll() {
+  const line = window.innerHeight * .4, max = document.documentElement.scrollHeight - innerHeight;
+  let current = -1;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) current = i; });
+  if (max - scrollY < 4) current = sections.length - 1;
+  links.forEach((a, i) => i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  $('.progress span').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  $('#toTop').hidden = scrollY < 700;
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+$('#toTop').onclick = () => scrollTo({ top: 0 });

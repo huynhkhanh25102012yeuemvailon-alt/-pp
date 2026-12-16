@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CLB Kết Nối – Phòng trưng bày số | THPT Hàm Thuận Nam</title>
+  <meta name="description" content="Ấn phẩm Văn học và không gian học tập Giáo dục Kinh tế & Pháp luật của CLB Kết Nối, Trường THPT Hàm Thuận Nam.">
+  <meta name="theme-color" content="#2b2a78">
+  <meta property="og:title" content="CLB Kết Nối – Phòng trưng bày số">
+  <meta property="og:description" content="Thơ, tản văn, bảng tin, video và tài liệu học tập của học sinh THPT Hàm Thuận Nam.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>try{var t=localStorage.getItem('clb-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#noi-dung">Bỏ qua, đến nội dung</a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <header class="topbar">
+    <a class="brand" href="#trang-chu">
+      <img src="assets/favicon.svg" alt="" width="36" height="36">
+      <span><strong>CLB Kết Nối</strong><small>THPT Hàm Thuận Nam</small></span>
+    </a>
+    <nav class="nav" aria-label="Các mục chính">
+      <a href="#tai-lieu"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7M8 11h7"/></svg><span>Tài liệu</span></a>
+      <a href="#bang-tin"><svg viewBox="0 0 24 24"><path d="M3 4h18v14H3zM7 8h5v6H7zM15 8h3M15 12h3M8 21l1-3M16 21l-1-3"/></svg><span>Bảng tin</span></a>
+      <a href="#sang-tac"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4a2.800 2.800 0 0 1 4 4L9 19zM14 6l4 4"/></svg><span>Sáng tác</span></a>
+      <a href="#video"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg><span>Video</span></a>
+      <a href="#hoat-dong"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Hoạt động</span></a>
+    </nav>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng hoặc tối">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M20 15A8.500 8.500 0 0 1 9 4a8.500 8.500 0 1 0 11 11z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+    </button>
+  </header>
+
+  <main id="noi-dung">
+    <section class="hero" id="trang-chu" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">CLB Kết Nối</h1>
+        <svg class="thread" viewBox="0 0 420 34" aria-hidden="true"><path d="M4 22C70 4 120 34 190 18s96-18 130-2c24 11 52 8 96-8"/></svg>
+        <p class="lead">Phòng trưng bày số của Tổ Ngữ văn – Giáo dục Kinh tế và Pháp luật: nơi trang thơ của học trò gặp những bài học về luật pháp và đời sống.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#sang-tac">Đọc sáng tác</a>
+          <a class="btn" href="#tai-lieu">Mở tài liệu học tập</a>
+        </div>
+        <dl class="stats">
+          <div><dt>tác phẩm</dt><dd id="statWorks">0</dd></div>
+          <div><dt>trang sáng tác</dt><dd id="statPages">0</dd></div>
+          <div><dt>tác giả ghi tên</dt><dd id="statAuthors">0</dd></div>
+        </dl>
+      </div>
+      <div class="hero-stack" id="heroStack" aria-label="Một vài tác phẩm"></div>
+    </section>
+
+    <section id="tai-lieu" aria-labelledby="h-tl">
+      <div class="section-head">
+        <h2 id="h-tl">Tài liệu học tập</h2>
+        <p>Đề cương, chuyên đề và kiến thức nền của hai phân môn.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Chọn phân môn">
+        <button role="tab" type="button" id="tab-van" aria-controls="docPanel" aria-selected="true" data-subject="van">Môn Ngữ văn</button>
+        <button role="tab" type="button" id="tab-gdktpl" aria-controls="docPanel" aria-selected="false" tabindex="-1" data-subject="gdktpl">Giáo dục Kinh tế &amp; Pháp luật</button>
+      </div>
+      <div class="docs" id="docPanel" role="tabpanel" aria-labelledby="tab-van"></div>
+    </section>
+
+    <section id="bang-tin" aria-labelledby="h-bt">
+      <div class="section-head">
+        <h2 id="h-bt">Bảng tin câu lạc bộ</h2>
+        <p>Năm bảng tin chuyên đề và mã QR kết nối. Chạm vào ảnh để đọc rõ từng dòng.</p>
+      </div>
+      <div class="bento" id="boards"></div>
+    </section>
+
+    <section id="sang-tac" aria-labelledby="h-st">
+      <div class="section-head">
+        <h2 id="h-st">Trang sáng tác</h2>
+        <p>Thơ và tản văn của thành viên CLB.</p>
+      </div>
+      <div class="filters">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Tìm theo tên bài hoặc tác giả</span>
+          <input id="q" type="search" placeholder="Tìm tên bài, tác giả, lớp…" autocomplete="off">
+        </label>
+        <label class="select"><span class="sr">Lọc theo tác giả</span><select id="author"></select></label>
+        <div class="chips" id="chips" role="group" aria-label="Lọc theo chủ đề"></div>
+      </div>
+      <p class="result" id="result" aria-live="polite"></p>
+      <div class="masonry" id="works"></div>
+      <div class="empty" id="empty" hidden>
+        <p>Chưa có bài nào khớp. Thử từ khóa ngắn hơn hoặc bỏ bộ lọc.</p>
+        <button class="btn primary" type="button" id="reset">Bỏ bộ lọc</button>
+      </div>
+    </section>
+
+    <section id="video" aria-labelledby="h-vd">
+      <div class="section-head">
+        <h2 id="h-vd">Video của câu lạc bộ</h2>
+        <p>Phóng sự, ngâm thơ, tiểu phẩm pháp luật.</p>
+      </div>
+      <div class="videos" id="videos"></div>
+    </section>
+
+    <section id="hoat-dong" aria-labelledby="h-hd">
+      <div class="section-head">
+        <h2 id="h-hd">Hình ảnh hoạt động</h2>
+        <p>Những buổi sinh hoạt và ngoại khóa của CLB.</p>
+      </div>
+      <div class="photos" id="photos"></div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>CLB Kết Nối</strong>
+    <p>Tổ Ngữ văn – Giáo dục Kinh tế và Pháp luật, Trường THPT Hàm Thuận Nam.</p>
+    <p>Bản quyền tác phẩm thuộc về các tác giả.</p>
+  </footer>
+
+  <button class="to-top icon-btn" id="toTop" type="button" aria-label="Lên đầu trang" hidden>
+    <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+    <div class="lb-bar">
+      <div class="lb-meta"><strong id="lbTitle"></strong><span id="lbSub"></span></div>
+      <div class="lb-tools">
+        <button type="button" data-act="out" aria-label="Thu nhỏ (phím -)">−</button>
+        <output id="lbZoom">100%</output>
+        <button type="button" data-act="in" aria-label="Phóng to (phím +)">+</button>
+        <button type="button" data-act="share" aria-label="Sao chép liên kết"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></button>
+        <button type="button" data-act="close" aria-label="Đóng (phím Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lbStage"></div>
+    <button type="button" class="lb-nav prev" data-act="prev" aria-label="Trang trước">‹</button>
+    <button type="button" class="lb-nav next" data-act="next" aria-label="Trang sau">›</button>
+    <p class="lb-count" id="lbCount"></p>
+    <p class="lb-toast" id="lbToast" role="status"></p>
+  </dialog>
+
+  <noscript><p class="noscript">Hãy bật JavaScript để xem tác phẩm và tài liệu.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
