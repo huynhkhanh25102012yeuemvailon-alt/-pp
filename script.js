@@ -17,12 +17,8 @@ const TAI_LIEU = {
   ],
 };
 
-// Mục 4: dán link YouTube, Google Drive hoặc đường dẫn .mp4 vào "link"
-const VIDEO = [
-  { ten: 'Video giới thiệu câu lạc bộ', link: '' },
-  { ten: 'Ngâm thơ và đọc diễn cảm', link: '' },
-  { ten: 'Tiểu phẩm pháp luật', link: '' },
-];
+// Mục 4: video có sẵn trong thư mục assets/videos/ (poster là ảnh bìa)
+const VIDEO = [1, 2, 3].map(n => ({ url: `assets/videos/video-${n}.mp4`, poster: `assets/videos/video-${n}.jpg` }));
 
 // Mục 5: chép ảnh vào assets/images/ với tên hoat-dong-02.jpg … là tự hiện
 const HOAT_DONG = [
@@ -83,11 +79,20 @@ const pad = n => String(n).padStart(2, '0');
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const icon = d => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
 const EXT = ['jpg', 'png', 'jpeg', 'webp', 'JPG', 'PNG'];
-const TONES = ['#e8ebff', '#ffeaea', '#fff3cf', '#e2f5ee', '#f3e8ff', '#e2f1ff'];
+const TONES = ['#fde7ee', '#fff4dc', '#eaf3dc', '#fbe3e3', '#f4e6f3', '#e6f0ea'];
+
+/* Nội dung admin đăng trên web (admin.js đổ vào) và ảnh gắn thêm cho bài có sẵn */
+let remote = [], slots = {};
+/** Chỉ chấp nhận liên kết an toàn (chặn javascript:, data:text/html…). */
+const safeUrl = u => typeof u === 'string' && /^(https?:\/\/|assets\/|data:image\/(jpeg|png|webp);)/i.test(u) ? u : '';
 
 /** Thử lần lượt các đuôi ảnh; trả về đường dẫn đầu tiên tải được, hoặc null. */
 const found = {};
-function findImage(name) {
+function findImage(item) {
+  const fixed = safeUrl(item.src || slots[item.file]);
+  if (fixed) return Promise.resolve(fixed);
+  const name = item.file;
+  if (!name) return Promise.resolve(null);
   return found[name] ||= new Promise(done => {
     const tryAt = i => {
       if (i >= EXT.length) return done(null);
@@ -105,9 +110,9 @@ function frame(item, tone = 0) {
   const box = el('span', { className: 'frame' },
     el('span', { className: 'cover' },
       el('span', {}, el('b', { textContent: item.title }), el('i', { textContent: item.sub })),
-      el('code', { textContent: `Chờ ảnh: ${item.file}.jpg` })));
+      item.file && el('code', { textContent: `Chờ ảnh: ${item.file}.jpg` })));
   box.style.setProperty('--tone', TONES[tone % TONES.length]);
-  findImage(item.file).then(src => {
+  findImage(item).then(src => {
     if (!src) return;
     const img = el('img', { alt: `${item.title} – ${item.sub}`, loading: 'lazy', decoding: 'async' });
     img.onload = () => box.classList.add('loaded');
@@ -119,39 +124,41 @@ function frame(item, tone = 0) {
 
 /* ---------- Chuẩn bị dữ liệu ---------- */
 let pageNo = 0;
-const works = SANG_TAC.map(([title, author, cls, topic, count = 1], i) => {
+const builtInWorks = SANG_TAC.map(([title, author, cls, topic, count = 1], i) => {
   const sub = author ? `${author} (${cls})` : 'Chưa ghi tên tác giả';
   const pages = Array.from({ length: count }, (_, p) => {
     const file = `sang-tac-${pad(++pageNo)}`;
     return { id: file, file, title, sub: count > 1 ? `${sub}, trang ${p + 1}/${count}` : sub };
   });
-  return { title, author, cls, topic, sub, pages, tone: i, key: fold(`${title} ${author} ${cls}`) };
+  return { title, author, cls, topic, sub, pages, tone: i };
 });
-const boards = BANG_TIN.map(([file, title]) => ({ id: file, file, title, sub: 'Bảng tin CLB' }));
-
-/* ---------- Trang đầu ---------- */
-$('#statWorks').textContent = works.length;
-$('#statPages').textContent = pageNo;
-$('#statAuthors').textContent = new Set(works.map(w => w.author).filter(Boolean)).size;
-[0, 17, 8].forEach(i => {
-  const w = works[i];
-  $('#heroStack').append(el('button', { type: 'button', className: 'pin', 'aria-label': `Xem ${w.title}`, onclick: () => openBox(w.pages, 0) }, frame(w.pages[0], w.tone)));
-});
+const builtInBoards = BANG_TIN.map(([file, title]) => ({ id: file, file, title, sub: 'Bảng tin CLB' }));
+const photoItem = i => { const file = `hoat-dong-${pad(i + 1)}`; return { id: file, file, title: HOAT_DONG[i], sub: 'Hoạt động CLB' }; };
+const ofType = type => remote.filter(r => r.type === type);
+let works = [], boards = [], visible = [], cards = [];
 
 /* ---------- Mục 1: tài liệu ---------- */
 const panel = $('#docPanel'), tabs = $$('[role="tab"]');
+let subjectTab = tabs[0];
+function docCard(d) {
+  const url = safeUrl(d.url || d.link);
+  const action = url
+    ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Mở tài liệu' })
+    : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
+  return el('article', { className: 'doc' },
+    el('span', { className: 'badge' }, icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7')),
+    el('h3', { textContent: d.title || d.ten }), el('p', { textContent: d.desc ?? d.mo_ta ?? '' }), action);
+}
 function showSubject(tab) {
+  subjectTab = tab;
   tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
-  panel.dataset.subject = tab.dataset.subject;
+  const subject = tab.dataset.subject;
+  panel.dataset.subject = subject;
   panel.setAttribute('aria-labelledby', tab.id);
-  panel.replaceChildren(...TAI_LIEU[tab.dataset.subject].map(d => {
-    const action = d.link
-      ? el('a', { className: 'btn primary', href: d.link, target: '_blank', rel: 'noopener', textContent: 'Mở tài liệu' })
-      : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
-    return el('article', { className: 'doc' },
-      el('span', { className: 'badge' }, icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7')),
-      el('h3', { textContent: d.ten }), el('p', { textContent: d.mo_ta }), action);
-  }));
+  const added = ofType('tai-lieu').filter(d => d.subject === subject);
+  // Khi đã có tài liệu thật thì ẩn các thẻ mẫu chưa gắn link
+  const base = TAI_LIEU[subject].filter(d => d.link || !added.length);
+  panel.replaceChildren(...[...added, ...base].map(docCard));
 }
 tabs.forEach((tab, i) => {
   tab.onclick = () => showSubject(tab);
@@ -161,36 +168,52 @@ tabs.forEach((tab, i) => {
     next.focus(); showSubject(next);
   };
 });
-showSubject(tabs[0]);
 
 /* ---------- Mục 2: bảng tin ---------- */
-boards.forEach((b, i) => $('#boards').append(el('figure', {},
-  el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${b.title}`, onclick: () => openBox(boards, i) },
-    frame(b, i), el('span', { className: 'cap', textContent: b.title })))));
+function renderBoards() {
+  const added = ofType('bang-tin').map(r => ({ id: r.id, src: r.images?.[0], title: r.title, sub: 'Bảng tin CLB' }));
+  boards = [...added, ...builtInBoards];
+  $('#boards').replaceChildren(...boards.map((b, i) => el('figure', { className: b.file === 'bang-tin-01' ? 'qr' : '' },
+    el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${b.title}`, onclick: () => openBox(boards, i) },
+      frame(b, i), el('span', { className: 'cap', textContent: b.title })))));
+}
 
 /* ---------- Mục 3: sáng tác + bộ lọc ---------- */
 const state = { q: '', topic: '', author: '' };
-let visible = works;
-const cards = works.map(w => {
-  const open = () => { const list = visible.flatMap(v => v.pages); openBox(list, list.indexOf(w.pages[0])); };
-  return el('article', { className: 'work' },
-    el('button', { type: 'button', className: 'pin', 'aria-label': `Đọc ${w.title}, ${w.sub}`, onclick: open },
-      frame(w.pages[0], w.tone),
-      w.pages.length > 1 && el('span', { className: 'pages', textContent: `${w.pages.length} trang` })),
-    el('h3', { textContent: w.title }), el('p', { textContent: w.sub }));
-});
-$('#works').append(...cards);
+function renderWorks() {
+  const added = ofType('sang-tac').map((r, i) => {
+    const sub = r.author ? r.author + (r.cls ? ` (${r.cls})` : '') : 'Chưa ghi tên tác giả';
+    const images = r.images || [];
+    const pages = images.map((src, p) => ({ id: `${r.id}-${p}`, src, title: r.title, sub: images.length > 1 ? `${sub}, trang ${p + 1}/${images.length}` : sub }));
+    return { title: r.title, author: r.author || '', cls: r.cls || '', topic: r.topic || 'Khác', sub, pages, tone: i };
+  }).filter(w => w.pages.length);
+  works = [...added, ...builtInWorks];
+  works.forEach(w => w.key = fold(`${w.title} ${w.author} ${w.cls}`));
+  cards = works.map(w => {
+    const open = () => { const list = visible.flatMap(v => v.pages); openBox(list, list.indexOf(w.pages[0])); };
+    return el('article', { className: 'work' },
+      el('button', { type: 'button', className: 'pin', 'aria-label': `Đọc ${w.title}, ${w.sub}`, onclick: open },
+        frame(w.pages[0], w.tone),
+        w.pages.length > 1 && el('span', { className: 'pages', textContent: `${w.pages.length} trang` })),
+      el('h3', { textContent: w.title }), el('p', { textContent: w.sub }));
+  });
+  $('#works').replaceChildren(...cards);
 
-const topics = [...new Set(works.map(w => w.topic))];
-['', ...topics].forEach(t => {
-  const n = t ? works.filter(w => w.topic === t).length : works.length;
-  $('#chips').append(el('button', { type: 'button', 'aria-pressed': String(!t), 'data-topic': t, onclick: () => { state.topic = t; applyFilter(); } },
-    t || 'Tất cả', el('span', { textContent: n })));
-});
-const authors = [...new Set(works.map(w => w.author).filter(Boolean))]
-  .sort((a, b) => a.split(' ').at(-1).localeCompare(b.split(' ').at(-1), 'vi'));
-$('#author').append(el('option', { value: '', textContent: 'Tất cả tác giả' }), ...authors.map(a => el('option', { value: a, textContent: a })));
+  const topics = [...new Set(works.map(w => w.topic))];
+  if (!topics.includes(state.topic)) state.topic = '';
+  $('#chips').replaceChildren(...['', ...topics].map(t => el('button', { type: 'button', 'data-topic': t, onclick: () => { state.topic = t; applyFilter(); } },
+    t || 'Tất cả', el('span', { textContent: t ? works.filter(w => w.topic === t).length : works.length }))));
+  const authors = [...new Set(works.map(w => w.author).filter(Boolean))]
+    .sort((a, b) => a.split(' ').at(-1).localeCompare(b.split(' ').at(-1), 'vi'));
+  if (!authors.includes(state.author)) state.author = '';
+  $('#author').replaceChildren(el('option', { value: '', textContent: 'Tất cả tác giả' }), ...authors.map(a => el('option', { value: a, textContent: a })));
+  $('#author').value = state.author;
 
+  $('#statWorks').textContent = works.length;
+  $('#statPages').textContent = works.reduce((n, w) => n + w.pages.length, 0);
+  $('#statAuthors').textContent = authors.length;
+  applyFilter();
+}
 function applyFilter() {
   const q = fold(state.q.trim());
   visible = [];
@@ -206,45 +229,68 @@ function applyFilter() {
 $('#q').oninput = e => { state.q = e.target.value; applyFilter(); };
 $('#author').onchange = e => { state.author = e.target.value; applyFilter(); };
 $('#reset').onclick = () => { Object.assign(state, { q: '', topic: '', author: '' }); $('#q').value = $('#author').value = ''; applyFilter(); $('#q').focus(); };
-applyFilter();
 
 /* ---------- Mục 4: video ---------- */
-function embed(link) {
-  const yt = link.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/);
-  if (yt) return { type: 'iframe', src: `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0` };
-  const drive = link.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
-  if (drive) return { type: 'iframe', src: `https://drive.google.com/file/d/${drive[1]}/preview` };
-  return { type: 'video', src: link };
+function videoNode(v, n) {
+  const url = safeUrl(v.url);
+  const yt = url.match(/(?:youtu\.be\/|youtube\.com\/.*(?:[?&]v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  const label = v.title || `Video ${n + 1} của câu lạc bộ`;
+  let player;
+  if (yt || drive) {
+    // YouTube không cho nhúng khi mở file trực tiếp (file://)
+    player = location.protocol === 'file:'
+      ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Xem video' })
+      : el('iframe', { title: label, loading: 'lazy', allow: 'encrypted-media; fullscreen', allowFullscreen: true,
+          src: yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` : `https://drive.google.com/file/d/${drive[1]}/preview` });
+  } else {
+    player = el('video', { src: url, controls: true, playsInline: true, preload: v.poster ? 'none' : 'metadata', 'aria-label': label });
+    if (v.poster) player.poster = v.poster;
+  }
+  return el('div', { className: 'video' }, el('div', { className: 'screen' }, player));
 }
-VIDEO.forEach(v => {
-  const screen = el('div', { className: 'screen' });
-  const play = el('button', { type: 'button', className: 'play', 'aria-label': v.link ? `Phát ${v.ten}` : `${v.ten}: chưa gắn link`, disabled: !v.link });
-  play.append(icon('M7 4l13 8-13 8z'));
-  play.onclick = () => {
-    const m = embed(v.link);
-    // YouTube không cho nhúng khi mở file trực tiếp (file://), nên mở tab mới.
-    if (m.type === 'iframe' && location.protocol === 'file:') return window.open(v.link, '_blank', 'noopener');
-    screen.replaceChildren(m.type === 'iframe'
-      ? el('iframe', { src: m.src, title: v.ten, allow: 'autoplay; encrypted-media; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin' })
-      : el('video', { src: m.src, controls: true, autoplay: true, playsInline: true }));
-  };
-  screen.append(play);
-  $('#videos').append(el('article', { className: 'video' }, screen,
-    el('h3', { textContent: v.ten }), el('p', { textContent: v.link ? 'Bấm nút để xem.' : 'Video đang được cập nhật.' })));
-});
+let videoKey = '';
+function renderVideos() {
+  const list = [...ofType('video'), ...VIDEO];
+  const key = list.map(v => v.url).join('|');
+  if (key === videoKey) return; // không dựng lại khi video đang phát
+  videoKey = key;
+  $('#videos').replaceChildren(...list.map(videoNode));
+}
+// Phát một video thì tạm dừng các video còn lại
+$('#videos').addEventListener('play', e => $$('#videos video').forEach(v => v !== e.target && v.pause()), true);
 
 /* ---------- Mục 5: ảnh hoạt động ---------- */
-HOAT_DONG.forEach((title, i) => {
-  const item = { id: `hoat-dong-${pad(i + 1)}`, file: `hoat-dong-${pad(i + 1)}`, title, sub: 'Hoạt động CLB' };
-  const fig = el('figure', {}, el('div', { className: 'slot' },
-    icon('M3 7h4l2-3h6l2 3h4v13H3zM12 10v6M9 13h6'), el('span', { textContent: title }), el('code', { textContent: `${item.file}.jpg` })));
-  $('#photos').append(fig);
-  findImage(item.file).then(src => {
-    if (!src) return;
-    fig.replaceChildren(el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${title}`, onclick: () => openBox([item], 0) },
-      frame(item, i), el('span', { className: 'cap', textContent: title })));
+function photoFigure(item, i) {
+  return el('figure', {}, el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${item.title}`, onclick: () => openBox([item], 0) },
+    frame(item, i), el('span', { className: 'cap', textContent: item.title })));
+}
+function renderPhotos() {
+  const added = ofType('hoat-dong').map(r => ({ id: r.id, src: r.images?.[0], title: r.title, sub: 'Hoạt động CLB' }));
+  const builtIn = HOAT_DONG.map((title, i) => {
+    const item = photoItem(i);
+    const fig = el('figure', {}, el('div', { className: 'slot' },
+      icon('M3 7h4l2-3h6l2 3h4v13H3zM12 10v6M9 13h6'), el('span', { textContent: title }), el('code', { textContent: `${item.file}.jpg` })));
+    findImage(item).then(src => src ? fig.replaceWith(photoFigure(item, i)) : added.length && i > 0 && fig.remove());
+    return fig;
   });
-});
+  $('#photos').replaceChildren(...builtIn.slice(0, 1), ...added.map(photoFigure), ...builtIn.slice(1));
+}
+
+function renderAll() { showSubject(subjectTab); renderBoards(); renderWorks(); renderVideos(); renderPhotos(); }
+renderAll();
+
+/* Cửa giao tiếp với admin.js */
+window.CLB = {
+  update(data) { if (data.items) remote = data.items; if (data.slots) slots = data.slots; renderAll(); },
+  safeUrl,
+  topics: [LINH, THAY, THU, ME],
+  slotList: [
+    ...builtInBoards.map(b => [b.file, `Bảng tin: ${b.title}`]),
+    ...builtInWorks.flatMap(w => w.pages.map(p => [p.file, `${p.title} – ${p.sub}`])),
+    ...HOAT_DONG.map((t, i) => [photoItem(i).file, `Hoạt động: ${t}`]),
+  ],
+};
 
 /* ---------- Xem ảnh toàn màn hình ---------- */
 const box = $('#lightbox'), stage = $('#lbStage');
@@ -271,7 +317,7 @@ function show(i) {
   const item = list[at];
   scale = 1; x = y = 0;
   media = el('div', { className: 'lb-media' }, frame(item, at));
-  findImage(item.file).then(src => src && media.replaceChildren(el('img', { src, alt: `${item.title} – ${item.sub}` })));
+  findImage(item).then(src => src && media.replaceChildren(el('img', { src, alt: `${item.title} – ${item.sub}` })));
   stage.replaceChildren(media);
   $('#lbTitle').textContent = item.title;
   $('#lbSub').textContent = item.sub;
@@ -279,7 +325,7 @@ function show(i) {
   $$('.lb-nav', box).forEach(b => b.hidden = list.length < 2);
   paint();
   history.replaceState(null, '', `#anh=${item.id}`);
-  [at + 1, at - 1].forEach(n => list[(n + list.length) % list.length] && findImage(list[(n + list.length) % list.length].file));
+  [at + 1, at - 1].forEach(n => list[(n + list.length) % list.length] && findImage(list[(n + list.length) % list.length]));
 }
 function openBox(items, i) {
   list = items;

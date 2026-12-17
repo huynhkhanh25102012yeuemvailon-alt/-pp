@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>CLB Kết Nối – Phòng trưng bày số | THPT Hàm Thuận Nam</title>
   <meta name="description" content="Ấn phẩm Văn học và không gian học tập Giáo dục Kinh tế & Pháp luật của CLB Kết Nối, Trường THPT Hàm Thuận Nam.">
-  <meta name="theme-color" content="#2b2a78">
+  <meta name="theme-color" content="#6d1238">
   <meta property="og:title" content="CLB Kết Nối – Phòng trưng bày số">
   <meta property="og:description" content="Thơ, tản văn, bảng tin, video và tài liệu học tập của học sinh THPT Hàm Thuận Nam.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/images/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <script>if(location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend",'<link rel="manifest" href="site.webmanifest">')</script>
+  <meta property="og:image" content="assets/images/og-image.jpg">
   <link rel="stylesheet" href="style.css">
   <script>try{var t=localStorage.getItem('clb-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -19,7 +23,7 @@
 
   <header class="topbar">
     <a class="brand" href="#trang-chu">
-      <img src="assets/favicon.svg" alt="" width="36" height="36">
+      <img src="assets/images/logo-nho.png" alt="" width="48" height="48">
       <span><strong>CLB Kết Nối</strong><small>THPT Hàm Thuận Nam</small></span>
     </a>
     <nav class="nav" aria-label="Các mục chính">
@@ -51,7 +55,9 @@
           <div><dt>tác giả ghi tên</dt><dd id="statAuthors">0</dd></div>
         </dl>
       </div>
-      <div class="hero-stack" id="heroStack" aria-label="Một vài tác phẩm"></div>
+      <figure class="hero-logo">
+        <img src="assets/images/logo.webp" width="1000" height="1000" alt="Logo Câu lạc bộ Kết Nối, Tổ Văn – GDKTPL, Trường THPT Hàm Thuận Nam, với dòng chữ Văn và Đời">
+      </figure>
     </section>
 
     <section id="tai-lieu" aria-labelledby="h-tl">
@@ -99,7 +105,6 @@
     <section id="video" aria-labelledby="h-vd">
       <div class="section-head">
         <h2 id="h-vd">Video của câu lạc bộ</h2>
-        <p>Phóng sự, ngâm thơ, tiểu phẩm pháp luật.</p>
       </div>
       <div class="videos" id="videos"></div>
     </section>
@@ -114,9 +119,11 @@
   </main>
 
   <footer>
+    <img src="assets/images/logo-nho.png" alt="" width="72" height="72" loading="lazy">
     <strong>CLB Kết Nối</strong>
     <p>Tổ Ngữ văn – Giáo dục Kinh tế và Pháp luật, Trường THPT Hàm Thuận Nam.</p>
     <p>Bản quyền tác phẩm thuộc về các tác giả.</p>
+    <button type="button" class="admin-link" id="adminOpen">Quản trị</button>
   </footer>
 
   <button class="to-top icon-btn" id="toTop" type="button" aria-label="Lên đầu trang" hidden>
@@ -142,6 +149,17 @@
   </dialog>
 
   <noscript><p class="noscript">Hãy bật JavaScript để xem tác phẩm và tài liệu.</p></noscript>
+  <dialog class="admin" id="admin" aria-labelledby="adTitle">
+    <div class="ad-head">
+      <h2 id="adTitle">Quản trị</h2>
+      <button type="button" class="icon-btn" id="adClose" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="adBody"></div>
+    <p class="ad-msg" id="adMsg" role="status"></p>
+  </dialog>
+
   <script src="script.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>

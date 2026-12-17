@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    // ĐỔI email dưới đây thành Gmail của bạn (viết thường), ở cả file storage.rules
+    function isOwner() { return signedIn() && request.auth.token.email in ['EMAIL-CUA-BAN@gmail.com']; }
+    function isAdmin() {
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+    match /admins/{email} {
+      allow get: if isOwner() || (signedIn() && request.auth.token.email == email);
+      allow list, write: if isOwner();
+    }
+    match /content/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.type in ['sang-tac', 'bang-tin', 'hoat-dong', 'video', 'tai-lieu'];
+      allow delete: if isAdmin();
+    }
+    match /slots/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

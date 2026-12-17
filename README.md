@@ -6,7 +6,7 @@
    Bạn cũng có thể nhấp đúp `index.html` để xem, nhưng video YouTube chỉ phát ngay trong trang khi chạy bằng Live Server hoặc đã đưa lên mạng.
 
 ## Ghép ảnh
-Gói này **chưa có ảnh**. Chọn một trong hai cách:
+Logo và favicon đã gắn sẵn. Gói này **chưa có ảnh bảng tin, bài sáng tác và ảnh hoạt động**. Chọn một trong hai cách:
 
 **Tự động (cần Python):**
 
@@ -55,11 +55,14 @@ Gói này **chưa có ảnh**. Chọn một trong hai cách:
 | sang-tac-24 | Chút tình thu gửi mẹ, gửi bà | Đặng Thị Kim Phượng (11A6) |
 | sang-tac-25 | Vệt nắng của cô | Đinh Nữ Thùy Linh (12A1) |
 
-## Thêm tài liệu, video
-Mở `script.js`, phần đầu file: dán link vào `link: ''` trong `TAI_LIEU` và `VIDEO`.
+## Khu quản trị
+Xem `HUONG-DAN-FIREBASE.md`.
+
+## Thêm tài liệu
+Mở `script.js`, phần đầu file: dán link vào `link: ''` trong `TAI_LIEU`. Ba video nằm trong `assets/videos/`.
 
 ## Cần kiểm tra trước khi công bố
 - “Mùa thu những điều chưa kịp nói” chưa có tên tác giả trong tài liệu.
 - “Thùy Linh (12A1)” và “Đinh Nữ Thùy Linh (12A1)” đang được tính là hai tác giả. Nếu là một người, sửa tên trong `SANG_TAC`.
 - Chủ đề dùng cho bộ lọc được xếp theo tên bài, chưa theo nội dung.
-- Mô tả các thẻ tài liệu và tên video là nội dung mẫu.
+- Mô tả các thẻ tài liệu là nội dung mẫu.
