@@ -9,6 +9,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: '920805503617',
   appId: '1:920805503617:web:667d0f0f2cc262dae31380',
 };
+
 // 2) false = gói miễn phí Spark: ảnh được nén rồi lưu trong Firestore, video/tài liệu dán link.
 //    true  = dự án đã nâng lên gói Blaze và bật Storage: tải thẳng ảnh, video, PDF, Word.
 window.DUNG_STORAGE = false;

@@ -33,7 +33,6 @@ const BANG_TIN = [
   ['bang-tin-04', 'Kỷ niệm 50 năm Giải phóng miền Nam'],
   ['bang-tin-05', 'Chủ đề 30/4 Giải phóng miền Nam'],
   ['bang-tin-06', 'Tôn vinh tác giả, tác phẩm và vẻ đẹp văn chương'],
-  ['bang-tin-01', 'Mã QR kết nối câu lạc bộ'],
 ];
 
 // Mục 3: [tên bài, tác giả, lớp, chủ đề, số trang]. Số ảnh sang-tac-01… đánh theo đúng thứ tự này.
@@ -78,8 +77,8 @@ const el = (tag, props = {}, ...kids) => {
 const pad = n => String(n).padStart(2, '0');
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 const icon = d => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return s.firstChild; };
-const EXT = ['jpg', 'png', 'jpeg', 'webp', 'JPG', 'PNG'];
-const TONES = ['#fde7ee', '#fff4dc', '#eaf3dc', '#fbe3e3', '#f4e6f3', '#e6f0ea'];
+const EXT = ['webp', 'jpg', 'png', 'jpeg', 'JPG', 'PNG'];
+const TONES = ['#e8ebff', '#ffeaea', '#fff3cf', '#e2f5ee', '#f3e8ff', '#e2f1ff'];
 
 /* Nội dung admin đăng trên web (admin.js đổ vào) và ảnh gắn thêm cho bài có sẵn */
 let remote = [], slots = {};

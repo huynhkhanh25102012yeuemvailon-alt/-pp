@@ -22,7 +22,7 @@ Chưa đưa lên mạng mà muốn thử: chép nội dung `firestore.rules` và
 và mở bằng `http://localhost:5500` (không dùng 127.0.0.1, trừ khi bạn thêm nó vào Authentication > Settings > Authorized domains).
 
 ## 4. Sử dụng
-Cuối trang bấm **Quản trị** (hoặc thêm `#quan-tri` vào địa chỉ) và đăng nhập bằng Gmail của bạn.
+Bấm nút **Đăng nhập** ở góc trên bên phải và đăng nhập bằng Gmail của bạn. Đăng nhập xong sẽ thấy các mục đăng bài.
 Mục **Người quản trị** để thêm hoặc gỡ email được đăng bài. Chỉ chủ sở hữu thấy mục này.
 
 ## Miễn phí (Spark) hay trả theo dùng (Blaze)

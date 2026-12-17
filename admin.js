@@ -22,6 +22,7 @@
   })[e.code] ?? `Không thực hiện được: ${e.message}`;
 
   $('#adminOpen').onclick = () => { say(''); render(); dialog.showModal(); };
+  $('#adminTop').onclick = () => $('#adminOpen').onclick();
   $('#adClose').onclick = () => dialog.close();
   if (location.hash === '#quan-tri') $('#adminOpen').click();
 
@@ -45,6 +46,7 @@
       user = u;
       role = u ? await findRole(u) : null;
       fab?.remove();
+      $('#adminTop span').textContent = role ? 'Quản trị' : u ? 'Tài khoản' : 'Đăng nhập';
       if (role) {
         fab = el('button', { type: 'button', className: 'btn primary fab', textContent: 'Thêm nội dung', onclick: () => { view = 'add'; $('#adminOpen').click(); } });
         document.body.append(fab);
@@ -110,7 +112,7 @@
     if (location.protocol === 'file:') return body.replaceChildren(el('p', { textContent: 'Đăng nhập không chạy khi mở file trực tiếp. Hãy bấm Go Live trong VS Code (dùng địa chỉ localhost) hoặc đưa web lên Hosting.' }));
     if (!(await ready)) return;
     if (!user) return body.replaceChildren(
-      el('p', { textContent: 'Đăng nhập bằng tài khoản Google đã được cấp quyền.' }), el('br'),
+      el('p', { textContent: 'Dành cho admin. Đăng nhập bằng tài khoản Google đã được cấp quyền để đăng bài.' }), el('br'),
       button('Đăng nhập với Google', async () => {
         say('');
         try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); } catch (e) { say(errorText(e)); }
