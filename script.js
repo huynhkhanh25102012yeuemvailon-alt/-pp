@@ -11,11 +11,25 @@ const TAI_LIEU = {
     { ten: 'Kỹ năng viết và cảm thụ', mo_ta: 'Gợi ý lập dàn ý, chọn dẫn chứng và diễn đạt cảm xúc.', link: '' },
   ],
   gdktpl: [
-    { ten: 'Đề cương ôn tập GDKT&PL', mo_ta: 'Hệ thống khái niệm, câu hỏi trắc nghiệm và tình huống.', link: '' },
-    { ten: 'Chuyên đề pháp luật học đường', mo_ta: 'An toàn giao thông, an ninh mạng, phòng chống bạo lực học đường.', link: '' },
-    { ten: 'Kiến thức kinh tế cơ bản', mo_ta: 'Cung cầu, thị trường, ngân sách và lập kế hoạch tài chính cá nhân.', link: '' },
+    { ten: 'Luật Phòng, chống ma túy 2025', mo_ta: 'Luật số 120/2025/QH15, có hiệu lực từ ngày 01/7/2026.', link: 'assets/files/luat-phong-chong-ma-tuy-120-2025-QH15.pdf' },
+    { ten: 'Luật Trật tự, an toàn giao thông đường bộ', mo_ta: 'Văn bản hợp nhất số 55/VBHN-VPQH.', link: 'assets/files/luat-trat-tu-an-toan-giao-thong-duong-bo-55-VBHN-VPQH.pdf' },
+    { ten: 'Hiến pháp năm 2013', mo_ta: 'Hiến pháp hiện hành của nước Cộng hòa xã hội chủ nghĩa Việt Nam.', link: 'assets/files/hp2013.pdf', link2: 'assets/files/hp2013.docx' },
+    { ten: 'Hiến pháp năm 1992', mo_ta: 'Hiến pháp của thời kỳ đầu đổi mới.', link: 'assets/files/hp1992.pdf', link2: 'assets/files/hp1992.docx' },
+    { ten: 'Hiến pháp năm 1980', mo_ta: 'Hiến pháp của nước Cộng hòa xã hội chủ nghĩa Việt Nam sau thống nhất đất nước.', link: 'assets/files/hp1980.pdf', link2: 'assets/files/hp1980.docx' },
+    { ten: 'Hiến pháp năm 1959', mo_ta: 'Hiến pháp của nước Việt Nam Dân chủ Cộng hòa.', link: 'assets/files/hp1959.pdf', link2: 'assets/files/hp1959.docx' },
+    { ten: 'Hiến pháp năm 1946', mo_ta: 'Bản Hiến pháp đầu tiên của nước Việt Nam Dân chủ Cộng hòa.', link: 'assets/files/hp1946.pdf', link2: 'assets/files/hp1946.docx' },
+    { ten: 'Hệ thống câu hỏi theo bài – GDKT&PL 12', mo_ta: 'Thư mục Google Drive: câu hỏi ôn tập theo từng bài, lớp 12.', link: 'https://drive.google.com/drive/folders/13iz79O8VutOOse2PpJSTBzQjsiew2Klt?usp=drive_link', nut: 'Mở thư mục Drive' },
+    { ten: 'Sản phẩm, dự án của học sinh 12B5, 12B6', mo_ta: 'Thư mục Google Drive: sản phẩm và dự án học tập của học sinh.', link: 'https://drive.google.com/drive/folders/1AA_RCdnuGDp9dfpcSyAdlFlOrn32d3eM?usp=drive_link', nut: 'Mở thư mục Drive' },
   ],
 };
+
+// Mục 2b: áp phích tuyên truyền — ảnh infographic-0N.webp trong assets/images/, [tên file, chú thích]
+const INFOGRAPHIC = [
+  ['infographic-01', 'Xây dựng trường học an toàn – thân thiện, nói không với bạo lực học đường'],
+  ['infographic-02', 'Ma túy đánh cắp tương lai: căn cứ pháp lý, hậu quả và 5 bước an toàn'],
+  ['infographic-03', 'Vinamilk – Cam kết trách nhiệm toàn diện'],
+  ['infographic-04', 'Nông sản Lâm Đồng (sau sáp nhập) – xuất khẩu toàn cầu'],
+];
 
 // Mục 4: video có sẵn trong thư mục assets/videos/ (poster là ảnh bìa)
 const VIDEO = [1, 2, 3].map(n => ({ url: `assets/videos/video-${n}.mp4`, poster: `assets/videos/video-${n}.jpg` }));
@@ -131,6 +145,7 @@ const builtInWorks = SANG_TAC.map(([title, author, cls, topic, count = 1], i) =>
   });
   return { title, author, cls, topic, sub, pages, tone: i };
 });
+const builtInInfo = INFOGRAPHIC.map(([file, title]) => ({ id: file, file, title, sub: 'Áp phích tuyên truyền' }));
 const builtInBoards = BANG_TIN.map(([file, title]) => ({ id: file, file, title, sub: 'Bảng tin CLB' }));
 const photoItem = i => { const file = `hoat-dong-${pad(i + 1)}`; return { id: file, file, title: HOAT_DONG[i], sub: 'Hoạt động CLB' }; };
 const ofType = type => remote.filter(r => r.type === type);
@@ -142,11 +157,13 @@ let subjectTab = tabs[0];
 function docCard(d) {
   const url = safeUrl(d.url || d.link);
   const action = url
-    ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Mở tài liệu' })
+    ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: d.nut || 'Mở tài liệu' })
     : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
+  const url2 = safeUrl(d.link2);
+  const action2 = url2 && el('a', { className: 'btn', href: url2, download: '', textContent: 'Tải bản Word' });
   return el('article', { className: 'doc' },
     el('span', { className: 'badge' }, icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7')),
-    el('h3', { textContent: d.title || d.ten }), el('p', { textContent: d.desc ?? d.mo_ta ?? '' }), action);
+    el('h3', { textContent: d.title || d.ten }), el('p', { textContent: d.desc ?? d.mo_ta ?? '' }), el('div', { className: 'doc-actions' }, action, action2));
 }
 function showSubject(tab) {
   subjectTab = tab;
@@ -174,6 +191,13 @@ function renderBoards() {
   boards = [...added, ...builtInBoards];
   $('#boards').replaceChildren(...boards.map((b, i) => el('figure', { className: b.file === 'bang-tin-01' ? 'qr' : '' },
     el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${b.title}`, onclick: () => openBox(boards, i) },
+      frame(b, i), el('span', { className: 'cap', textContent: b.title })))));
+}
+
+/* ---------- Mục 2b: áp phích tuyên truyền ---------- */
+function renderInfo() {
+  $('#infos').replaceChildren(...builtInInfo.map((b, i) => el('figure', {},
+    el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${b.title}`, onclick: () => openBox(builtInInfo, i) },
       frame(b, i), el('span', { className: 'cap', textContent: b.title })))));
 }
 
@@ -276,7 +300,7 @@ function renderPhotos() {
   $('#photos').replaceChildren(...builtIn.slice(0, 1), ...added.map(photoFigure), ...builtIn.slice(1));
 }
 
-function renderAll() { showSubject(subjectTab); renderBoards(); renderWorks(); renderVideos(); renderPhotos(); }
+function renderAll() { showSubject(subjectTab); renderBoards(); renderInfo(); renderWorks(); renderVideos(); renderPhotos(); }
 renderAll();
 
 /* Cửa giao tiếp với admin.js */
@@ -286,6 +310,7 @@ window.CLB = {
   topics: [LINH, THAY, THU, ME],
   slotList: [
     ...builtInBoards.map(b => [b.file, `Bảng tin: ${b.title}`]),
+    ...builtInInfo.map(b => [b.file, `Áp phích: ${b.title}`]),
     ...builtInWorks.flatMap(w => w.pages.map(p => [p.file, `${p.title} – ${p.sub}`])),
     ...HOAT_DONG.map((t, i) => [photoItem(i).file, `Hoạt động: ${t}`]),
   ],
@@ -388,7 +413,7 @@ stage.addEventListener('pointercancel', release);
 
 // Liên kết dạng index.html#anh=sang-tac-05 mở thẳng bài đó
 const linked = location.hash.match(/^#anh=(.+)$/)?.[1];
-if (linked) for (const group of [works.flatMap(w => w.pages), boards]) {
+if (linked) for (const group of [works.flatMap(w => w.pages), boards, builtInInfo]) {
   const i = group.findIndex(p => p.id === linked);
   if (i >= 0) { openBox(group, i); break; }
 }

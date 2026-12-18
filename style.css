@@ -447,3 +447,12 @@ footer img{margin:0 auto 12px}
   .bento figure:first-child{grid-column:span 2;grid-row:span 2}
 }
 @media (max-width:980px){.bento{grid-auto-rows:260px}}
+
+.doc-actions{display:flex;flex-wrap:wrap;gap:10px}
+.infos{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-items:start}
+.infos figure{min-width:0}
+.infos .frame{height:auto;aspect-ratio:2/3}
+.infos .frame.loaded{aspect-ratio:auto}
+.infos .frame img{height:auto;object-fit:contain}
+@media (max-width:980px){.infos{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.infos{grid-template-columns:1fr}}
