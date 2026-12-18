@@ -13,7 +13,9 @@
   <link rel="icon" href="assets/images/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
   <script>if(location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend",'<link rel="manifest" href="site.webmanifest">')</script>
-  <meta property="og:image" content="assets/images/og-image.jpg">
+  <meta property="og:image" content="https://clbketnoi-30b9b.web.app/assets/images/og-image.jpg">
+  <meta property="og:url" content="https://clbketnoi-30b9b.web.app/">
+  <meta property="og:image:alt" content="CLB Kết Nối, Trường THPT Hàm Thuận Nam">
   <link rel="stylesheet" href="style.css">
   <script>try{var t=localStorage.getItem('clb-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -67,13 +69,13 @@
     <section id="tai-lieu" aria-labelledby="h-tl">
       <div class="section-head">
         <h2 id="h-tl">Tài liệu học tập</h2>
-        <p>Đề cương, văn bản pháp luật và kiến thức nền của hai phân môn.</p>
+        <p>Luật, Hiến pháp và học liệu của hai phân môn. Đọc PDF trên web hoặc tải bản Word.</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Chọn phân môn">
         <button role="tab" type="button" id="tab-van" aria-controls="docPanel" aria-selected="true" data-subject="van">Môn Ngữ văn</button>
         <button role="tab" type="button" id="tab-gdktpl" aria-controls="docPanel" aria-selected="false" tabindex="-1" data-subject="gdktpl">Giáo dục Kinh tế &amp; Pháp luật</button>
       </div>
-      <div class="docs" id="docPanel" role="tabpanel" aria-labelledby="tab-van"></div>
+      <div class="doc-panel" id="docPanel" role="tabpanel" aria-labelledby="tab-van"></div>
     </section>
 
     <section id="bang-tin" aria-labelledby="h-bt">

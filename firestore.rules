@@ -2,8 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
-    // ĐỔI email dưới đây thành Gmail của bạn (viết thường), ở cả file storage.rules
-    function isOwner() { return signedIn() && request.auth.token.email in ['EMAIL-CUA-BAN@gmail.com']; }
+    // Hai tài khoản quản trị (chủ sở hữu). Viết thường, khớp Gmail đăng nhập Google.
+    function isOwner() {
+      return signedIn() && request.auth.token.email in [
+        'huynhkhanh25102012yeuemvailon@gmail.com',
+        'mymai2311@gmail.com'
+      ];
+    }
     function isAdmin() {
       return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
     }

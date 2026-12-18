@@ -6,7 +6,8 @@
   const cfg = window.FIREBASE_CONFIG || {};
   const dialog = $('#admin'), body = $('#adBody'), msg = $('#adMsg');
   const say = text => msg.textContent = text;
-  let fb, user = null, role = null, items = [], view = 'add', fab;
+  let fb, user = null, role = null, items = [], slots = {}, view = 'add', fab;
+  const OWNERS = ['huynhkhanh25102012yeuemvailon@gmail.com', 'mymai2311@gmail.com'];
 
   const TYPES = {
     'sang-tac': 'Bài sáng tác', 'bang-tin': 'Bảng tin', 'hoat-dong': 'Ảnh hoạt động',
@@ -39,8 +40,11 @@
       CLB.update({ items });
       if (view === 'manage' && dialog.open) render();
     }, e => console.warn('Không đọc được nội dung:', e.message));
-    fb.onSnapshot(fb.collection(fb.db, 'slots'), snap => CLB.update({ slots: Object.fromEntries(snap.docs.map(d => [d.id, d.data().src])) }),
-      e => console.warn('Không đọc được ảnh gắn thêm:', e.message));
+    fb.onSnapshot(fb.collection(fb.db, 'slots'), snap => {
+      slots = Object.fromEntries(snap.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+      CLB.update({ slots: Object.fromEntries(snap.docs.map(d => [d.id, d.data().src])) });
+      if (view === 'manage' && dialog.open) render();
+    }, e => console.warn('Không đọc được ảnh gắn thêm:', e.message));
 
     fb.onAuthStateChanged(fb.auth, async u => {
       user = u;
@@ -218,6 +222,20 @@
       }));
       return row;
     }));
+    const attached = Object.values(slots);
+    if (attached.length) {
+      root.append(el('h3', { textContent: 'Ảnh đã gắn vào bài có sẵn' }));
+      root.append(...attached.map(slot => {
+        const label = CLB.slotList.find(([id]) => id === slot.id)?.[1] || slot.id;
+        const row = el('div', { className: 'ad-row' }, el('span', {}, label, el('small', { textContent: 'Ảnh gắn thêm' })));
+        row.append(button('Gỡ ảnh', e => {
+          if (confirm(`Gỡ ảnh đã gắn cho “${label}”? Bài gốc vẫn còn.`)) {
+            run(e.target, async () => { await fb.deleteDoc(fb.doc(fb.db, 'slots', slot.id)); await removeFiles(slot.paths); }, 'Đã gỡ ảnh.');
+          }
+        }));
+        return row;
+      }));
+    }
   }
 
   async function renderPeople(root) {
@@ -230,7 +248,7 @@
       const address = email.value.trim().toLowerCase();
       run(submit, async () => { await fb.setDoc(fb.doc(fb.db, 'admins', address), { added: fb.serverTimestamp() }); render(); }, `Đã cấp quyền cho ${address}.`);
     };
-    root.append(form, list);
+    root.append(el('p', { className: 'doc-status', textContent: `Chủ sở hữu: ${OWNERS.join(' · ')}. Hai tài khoản này đăng nhập được ngay, không cần cấp thêm.` }), form, list);
     try {
       const snap = await fb.getDocs(fb.collection(fb.db, 'admins'));
       list.append(...snap.docs.map(d => el('div', { className: 'ad-row' }, el('span', { textContent: d.id }), button('Gỡ quyền', e => {

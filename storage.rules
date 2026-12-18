@@ -2,8 +2,13 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
-    // ĐỔI email giống hệt trong firestore.rules
-    function isOwner() { return signedIn() && request.auth.token.email in ['EMAIL-CUA-BAN@gmail.com']; }
+    // Hai tài khoản quản trị — giữ giống hệt firestore.rules
+    function isOwner() {
+      return signedIn() && request.auth.token.email in [
+        'huynhkhanh25102012yeuemvailon@gmail.com',
+        'mymai2311@gmail.com'
+      ];
+    }
     function isAdmin() {
       return isOwner() || (signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email)));
     }

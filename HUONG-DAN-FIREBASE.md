@@ -7,7 +7,10 @@
 
 ## 2. Trong VS Code
 1. Dán các giá trị vào `firebase-config.js`.
-2. Trong `firestore.rules` và `storage.rules`, đổi `EMAIL-CUA-BAN@gmail.com` thành Gmail của bạn (viết thường). Đây là tài khoản chủ sở hữu.
+2. Hai Gmail quản trị đã được gắn trong `firestore.rules` và `storage.rules`:
+   `huynhkhanh25102012yeuemvailon@gmail.com` và `mymai2311@gmail.com`.
+   Cả hai là chủ sở hữu: đăng nhập được ngay và thêm admin khác trong mục Người quản trị.
+   Muốn đổi, sửa đúng hai địa chỉ đó ở cả hai file (viết thường) rồi deploy lại luật.
 
 ## 3. Đưa luật và web lên (cần cài Node.js)
 Mở Terminal tại thư mục dự án:

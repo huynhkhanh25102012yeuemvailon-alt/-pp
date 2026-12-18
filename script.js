@@ -34,10 +34,9 @@ const INFOGRAPHIC = [
 // Mục 4: video có sẵn trong thư mục assets/videos/ (poster là ảnh bìa)
 const VIDEO = [1, 2, 3].map(n => ({ url: `assets/videos/video-${n}.mp4`, poster: `assets/videos/video-${n}.jpg` }));
 
-// Mục 5: chép ảnh vào assets/images/ với tên hoat-dong-02.jpg … là tự hiện
+// Mục 5: thêm dòng chú thích và file hoat-dong-02.webp, 03… là ảnh mới tự hiện theo thứ tự.
 const HOAT_DONG = [
   'Thành viên CLB bên bảng tin “CLB Tôi Yêu Văn Học”',
-  'Ảnh hoạt động 2', 'Ảnh hoạt động 3', 'Ảnh hoạt động 4', 'Ảnh hoạt động 5',
 ];
 
 // Mục 2: [tên file, chú thích]. Ảnh đầu tiên trong danh sách được hiển thị lớn nhất.
@@ -154,16 +153,50 @@ let works = [], boards = [], visible = [], cards = [];
 /* ---------- Mục 1: tài liệu ---------- */
 const panel = $('#docPanel'), tabs = $$('[role="tab"]');
 let subjectTab = tabs[0];
+function fileKind(url) {
+  const u = (url || '').toLowerCase().split('?')[0];
+  if (u.includes('drive.google.com')) return 'Drive';
+  if (u.endsWith('.pdf')) return 'PDF';
+  if (/\.docx?$/.test(u)) return 'Word';
+  if (/\.pptx?$/.test(u)) return 'Slides';
+  return url ? 'Link' : 'Sắp có';
+}
 function docCard(d) {
   const url = safeUrl(d.url || d.link);
-  const action = url
-    ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: d.nut || 'Mở tài liệu' })
-    : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
   const url2 = safeUrl(d.link2);
-  const action2 = url2 && el('a', { className: 'btn', href: url2, download: '', textContent: 'Tải bản Word' });
-  return el('article', { className: 'doc' },
-    el('span', { className: 'badge' }, icon('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7')),
-    el('h3', { textContent: d.title || d.ten }), el('p', { textContent: d.desc ?? d.mo_ta ?? '' }), el('div', { className: 'doc-actions' }, action, action2));
+  const kind = fileKind(url);
+  const year = (d.title || d.ten || '').match(/năm\s+(\d{4})/)?.[1];
+  const action = url
+    ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: d.nut || (kind === 'PDF' ? 'Đọc PDF' : kind === 'Drive' ? 'Mở Drive' : 'Mở tài liệu') })
+    : el('span', { className: 'btn', 'aria-disabled': 'true', textContent: 'Đang cập nhật' });
+  const action2 = url2 && el('a', { className: 'btn', href: url2, download: '', textContent: 'Tải Word' });
+  const body = el('div', { className: 'doc-body' },
+    el('h3', { textContent: d.title || d.ten }),
+    el('p', { textContent: d.desc ?? d.mo_ta ?? '' }),
+    el('div', { className: 'doc-actions' }, action, action2));
+  return el('article', { className: `doc${url ? '' : ' doc-soon'}${year ? ' doc-year' : ''}` },
+    year ? el('b', { className: 'year', textContent: year }) : el('span', { className: 'badge kind' }, kind),
+    body);
+}
+function groupDocs(subject, list) {
+  if (subject !== 'gdktpl') {
+    return [{ title: 'Đề cương Ngữ văn', note: 'Ba chuyên đề này chưa gắn tệp. Khi có link hoặc file, thẻ sẽ tự mở được.', items: list }];
+  }
+  const laws = [], constitutions = [], drive = [], other = [];
+  for (const d of list) {
+    const name = d.title || d.ten || '';
+    const link = d.url || d.link || '';
+    if (/hiến pháp/i.test(name)) constitutions.push(d);
+    else if (String(link).includes('drive.google.com')) drive.push(d);
+    else if (link || /luật/i.test(name)) laws.push(d);
+    else other.push(d);
+  }
+  return [
+    laws.length && { title: 'Văn bản luật', note: 'Mở PDF ngay trên trình duyệt.', items: laws, layout: '' },
+    constitutions.length && { title: 'Hiến pháp Việt Nam', note: 'Năm bản, từ 1946 đến 2013. Mỗi bản có PDF để đọc và Word để tải.', items: constitutions, layout: 'constitutions' },
+    drive.length && { title: 'Học liệu trên Google Drive', note: 'Thư mục cần quyền “ai có đường liên kết đều xem được”.', items: drive, layout: '' },
+    other.length && { title: 'Tài liệu khác', note: '', items: other, layout: '' },
+  ].filter(Boolean);
 }
 function showSubject(tab) {
   subjectTab = tab;
@@ -172,9 +205,19 @@ function showSubject(tab) {
   panel.dataset.subject = subject;
   panel.setAttribute('aria-labelledby', tab.id);
   const added = ofType('tai-lieu').filter(d => d.subject === subject);
-  // Khi đã có tài liệu thật thì ẩn các thẻ mẫu chưa gắn link
   const base = TAI_LIEU[subject].filter(d => d.link || !added.length);
-  panel.replaceChildren(...[...added, ...base].map(docCard));
+  const list = [...added, ...base];
+  const ready = list.filter(d => safeUrl(d.url || d.link)).length;
+  const status = el('p', { className: 'doc-status', textContent: ready === list.length
+    ? `${ready} tài liệu đang mở`
+    : `${ready} tài liệu đang mở · ${list.length - ready} đang cập nhật` });
+  const groups = groupDocs(subject, list).map(g => el('section', { className: 'doc-group' },
+    el('header', {}, el('h3', { textContent: g.title }), g.note && el('p', { textContent: g.note })),
+    el('div', { className: `docs${g.layout ? ' ' + g.layout : ''}` }, ...g.items.map(docCard))));
+  panel.replaceChildren(status, ...groups);
+  panel.classList.remove('swap');
+  void panel.offsetWidth;
+  panel.classList.add('swap');
 }
 tabs.forEach((tab, i) => {
   tab.onclick = () => showSubject(tab);
@@ -257,15 +300,20 @@ $('#reset').onclick = () => { Object.assign(state, { q: '', topic: '', author: '
 function videoNode(v, n) {
   const url = safeUrl(v.url);
   const yt = url.match(/(?:youtu\.be\/|youtube\.com\/.*(?:[?&]v=|shorts\/|embed\/|live\/))([\w-]{11})/);
-  const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/);
+  const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/);
+  const folder = /drive\.google\.com\/drive\/folders\//.test(url);
   const label = v.title || `Video ${n + 1} của câu lạc bộ`;
   let player;
-  if (yt || drive) {
+  if (!url) {
+    player = el('p', { className: 'btn', textContent: 'Chưa có đường dẫn' });
+  } else if (yt || drive) {
     // YouTube không cho nhúng khi mở file trực tiếp (file://)
     player = location.protocol === 'file:'
       ? el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Xem video' })
       : el('iframe', { title: label, loading: 'lazy', allow: 'encrypted-media; fullscreen', allowFullscreen: true,
           src: yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` : `https://drive.google.com/file/d/${drive[1]}/preview` });
+  } else if (folder) {
+    player = el('a', { className: 'btn primary', href: url, target: '_blank', rel: 'noopener', textContent: 'Mở thư mục Drive' });
   } else {
     player = el('video', { src: url, controls: true, playsInline: true, preload: v.poster ? 'none' : 'metadata', 'aria-label': label });
     if (v.poster) player.poster = v.poster;
@@ -285,8 +333,15 @@ $('#videos').addEventListener('play', e => $$('#videos video').forEach(v => v !=
 
 /* ---------- Mục 5: ảnh hoạt động ---------- */
 function photoFigure(item, i) {
-  return el('figure', {}, el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${item.title}`, onclick: () => openBox([item], 0) },
+  const fig = el('figure', {}, el('button', { type: 'button', className: 'shot', 'aria-label': `Phóng to: ${item.title}`, onclick: () => openAlbum(item) },
     frame(item, i), el('span', { className: 'cap', textContent: item.title })));
+  fig._item = item;
+  return fig;
+}
+function openAlbum(item) {
+  const items = [...$('#photos').children].map(f => f._item).filter(Boolean);
+  const list = items.length ? items : [item];
+  openBox(list, Math.max(0, list.indexOf(item)));
 }
 function renderPhotos() {
   const added = ofType('hoat-dong').map(r => ({ id: r.id, src: r.images?.[0], title: r.title, sub: 'Hoạt động CLB' }));
@@ -300,12 +355,28 @@ function renderPhotos() {
   $('#photos').replaceChildren(...builtIn.slice(0, 1), ...added.map(photoFigure), ...builtIn.slice(1));
 }
 
-function renderAll() { showSubject(subjectTab); renderBoards(); renderInfo(); renderWorks(); renderVideos(); renderPhotos(); }
+let io;
+function armReveal() {
+  if (!io) return;
+  for (const n of $$('.section-head, .bento, .infos, .filters, .masonry, .videos, .photos')) {
+    if (n.dataset.reveal) continue;
+    n.dataset.reveal = '1';
+    n.classList.add('reveal');
+    io.observe(n);
+  }
+}
+io = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { threshold: 0.08, rootMargin: '0px 0px 8% 0px' });
+
+let historyMode = 'push';
+let pushedLb = false;
+function renderAll() { showSubject(subjectTab); renderBoards(); renderInfo(); renderWorks(); renderVideos(); renderPhotos(); armReveal(); }
 renderAll();
 
 /* Cửa giao tiếp với admin.js */
 window.CLB = {
-  update(data) { if (data.items) remote = data.items; if (data.slots) slots = data.slots; renderAll(); },
+  update(data) { if (data.items) remote = data.items; if (data.slots) slots = data.slots; renderAll(); openLinked(); },
   safeUrl,
   topics: [LINH, THAY, THU, ME],
   slotList: [
@@ -348,15 +419,35 @@ function show(i) {
   $('#lbCount').textContent = `${at + 1} / ${list.length}`;
   $$('.lb-nav', box).forEach(b => b.hidden = list.length < 2);
   paint();
-  history.replaceState(null, '', `#anh=${item.id}`);
+  const hash = `#anh=${item.id}`;
+  if (historyMode === 'push' && location.hash !== hash) { history.pushState({ lb: item.id }, '', hash); pushedLb = true; }
+  else if (location.hash !== hash) history.replaceState({ lb: item.id }, '', hash);
+  historyMode = 'replace';
   [at + 1, at - 1].forEach(n => list[(n + list.length) % list.length] && findImage(list[(n + list.length) % list.length]));
 }
-function openBox(items, i) {
+function openBox(items, i, mode = 'push') {
   list = items;
+  historyMode = mode;
   if (!box.open) { box.showModal(); document.body.classList.add('locked'); }
   show(i);
 }
-box.addEventListener('close', () => { document.body.classList.remove('locked'); history.replaceState(null, '', location.pathname + location.search); });
+let ignorePop = false;
+box.addEventListener('close', () => {
+  document.body.classList.remove('locked');
+  if (ignorePop) return;
+  if (!location.hash.startsWith('#anh=')) return;
+  if (pushedLb) { ignorePop = true; pushedLb = false; history.back(); }
+  else history.replaceState(null, '', location.pathname + location.search);
+});
+addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  const id = location.hash.match(/^#anh=(.+)$/)?.[1];
+  if (box.open && !id) { pushedLb = false; box.close(); }
+  else if (box.open && id) {
+    const idx = list.findIndex(p => p.id === decodeURIComponent(id));
+    if (idx >= 0 && idx !== at) { historyMode = 'replace'; show(idx); }
+  } else if (!box.open && id) openLinked();
+});
 
 let toastTimer;
 function toast(text) {
@@ -411,12 +502,26 @@ const release = e => {
 stage.addEventListener('pointerup', release);
 stage.addEventListener('pointercancel', release);
 
-// Liên kết dạng index.html#anh=sang-tac-05 mở thẳng bài đó
-const linked = location.hash.match(/^#anh=(.+)$/)?.[1];
-if (linked) for (const group of [works.flatMap(w => w.pages), boards, builtInInfo]) {
-  const i = group.findIndex(p => p.id === linked);
-  if (i >= 0) { openBox(group, i); break; }
+function linkedGroups() {
+  const photos = [
+    ...HOAT_DONG.map((_, i) => photoItem(i)),
+    ...ofType('hoat-dong').map(r => ({ id: r.id, src: r.images?.[0], title: r.title, sub: 'Hoạt động CLB' })),
+  ];
+  return [works.flatMap(w => w.pages), boards, builtInInfo, photos];
 }
+function openLinked() {
+  if (box.open) return;
+  const id = location.hash.match(/^#anh=(.+)$/)?.[1];
+  if (!id) return;
+  const key = decodeURIComponent(id);
+  for (const group of linkedGroups()) {
+    const i = group.findIndex(p => p.id === key);
+    if (i >= 0) { openBox(group, i, 'replace'); break; }
+  }
+}
+
+// Liên kết dạng index.html#anh=sang-tac-05 mở thẳng bài đó
+openLinked();
 
 /* ---------- Giao diện sáng/tối, điều hướng, cuộn ---------- */
 $('#themeBtn').onclick = () => {
@@ -432,6 +537,7 @@ function onScroll() {
   if (max - scrollY < 4) current = sections.length - 1;
   links.forEach((a, i) => i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
   $('.progress span').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  $('.topbar').classList.toggle('scrolled', scrollY > 8);
   $('#toTop').hidden = scrollY < 700;
 }
 addEventListener('scroll', onScroll, { passive: true });
